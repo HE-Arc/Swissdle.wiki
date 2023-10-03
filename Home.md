@@ -4,3 +4,13 @@ Welcome to the Swissdle wiki!
 - Thomas Bruno
 - Salmon Mathias
 - Santschi Loïc
+
+# Analyse 
+- [cahier des charges]()
+
+# Conception 
+- [Maquettes]()
+- [Schéma de la base de donnée]()
+
+# Documentation
+- [API Rest]()
