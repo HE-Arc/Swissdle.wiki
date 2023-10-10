@@ -11,6 +11,7 @@ Welcome to the Swissdle wiki!
 # Conception 
 - [Maquette](wiki/Maquette)
 - [Schéma de la base de donnée](wiki/Schéma-de-la-base-de-donnée)
+- [Diagramme de séquence](wiki/Diagramme-de-séquence)
 
 # Documentation
 - [API Rest]()
