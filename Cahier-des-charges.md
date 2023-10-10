@@ -6,7 +6,7 @@ Swissdle est un mini-jeu web qui consiste à faire deviner une ville suisse par 
 
 [Loldle.net](https://loldle.net/classic) : Mini jeu journalier où il faut trouver un champion du jeu "League Of Legends".
 
-[Worldle](https://worldle.teuteuf.fr/) : Mini jeu journalier où l'on doit trouver un pays, une fois le pays trouvé, on doit répondre à plusieurs quizzs sur le pays.
+[Wheretaken](https://wheretaken.teuteuf.fr/) : Mini jeu journalier où l'on doit trouver un pays à l'aide d'une photo, une fois le pays trouvé, on doit répondre à plusieurs quizzs sur le pays.
 
 # Objectifs principaux
 
