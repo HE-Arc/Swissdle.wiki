@@ -9,7 +9,7 @@ Welcome to the Swissdle wiki!
 - [cahier des charges](wiki/Cahier-des-charges)
 
 # Conception 
-- [Maquettes]()
+- [Maquette](wiki/Maquette)
 - [Schéma de la base de donnée](wiki/Schéma-de-la-base-de-donnée)
 
 # Documentation
