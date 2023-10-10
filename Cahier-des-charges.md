@@ -13,10 +13,10 @@ Swissdle est un mini-jeu web qui consiste à faire deviner une ville suisse par 
 - Affichage journalier de villes suisses
 - Champ de recherche de la ville
 - Affichage des indices après chaque essai
--- Langue
--- Canton
--- Population
--- Distance
+  - Langue
+  - Canton
+  - Population
+  - Distance
 - Information sur le code couleur pour l'indice population
 - Affichage de réussite quand la ville est trouvée
 
