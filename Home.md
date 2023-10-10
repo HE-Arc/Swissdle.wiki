@@ -10,7 +10,7 @@ Welcome to the Swissdle wiki!
 
 # Conception 
 - [Maquettes]()
-- [Schéma de la base de donnée]()
+- [Schéma de la base de donnée](wiki/Schéma-de-la-base-de-donnée)
 
 # Documentation
 - [API Rest]()
