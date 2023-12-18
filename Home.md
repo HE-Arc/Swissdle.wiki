@@ -15,3 +15,4 @@ Welcome to the Swissdle wiki!
 
 # Documentation
 - [API Rest]()
+- [Manuel de développeur](wiki/Manuel-developpeur)
