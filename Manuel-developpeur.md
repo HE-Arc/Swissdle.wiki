@@ -144,15 +144,137 @@ cd frontend-vue
 
 Dès maintenant il doit être possible de se rendre sur `localhost:8080` sans rencontrer d'erreurs.
 
-# 4.1 Git
+# 4. Git
 
-## 4.1.1 Méthodologie
+## 4.1 Méthodologie
 
 Quand il faut ajouter une nouvelle fonctionalité, il faut créer une nouvelle branche sur laquelle travailler. La convention de nommage pour les branches est de mettre le numéro de l'issue à laquelle elle fait référence suivit du nom (ou une abréviation) de l'issue en snake_case.
 
-## 4.1.2 CI/CD
+## 4.2 CI/CD
 
-### 4.1.2.1 Stage build
+Un déploiement en production automatisé est mis en place grâce aux Github Actions.
+
+### 4.2.1 Configuration du conteneur
+
+Avant de lancer les premiers déploiements continue, il est important de s'assuer que le conteneur de production est bien configuré.
+
+#### 4.2.1.1 Dossier qui va contenir le projet
+
+Un dossier `Swissdle` existe dans le dossier `/home/laravel/project`.
+C'est à l'intérieur de celui-ci que le repository a été cloné.
+
+#### 4.2.1.2 Création du `.env`
+Dans le dossier `backend-laravel` du repository, un fichier `.env` contenant la configuration de production est présent.
+
+#### 4.2.1.3 Configuration Nginx
+
+```conf
+server {
+    listen 80;
+    index index.php index.html;
+    error_log  /var/log/nginx/error.log;
+    access_log /var/log/nginx/access.log;
+    root /home/laravel/project/Swissdle/backend-laravel/public;
+    location ~ \.php$ {
+        try_files $uri =404;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass localhost:9000;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param PATH_INFO $fastcgi_path_info;
+    }
+
+    location ~ ^/api {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location /docs {
+        try_files $uri $uri/ /index.php?query_string;
+    }
+
+    location / {
+        root /home/laravel/project/Swissdle/frontend-vue/dist;
+        index index.html;
+    }
+}
+```
+Selon cette configuration, le serveur Nginx ira chercher les fichiers demandés par requête HTTP dans le dossier `/home/laravel/project/Swissdle/frontend-vue/dist` qui correspond au frontend Vue de l'application Swissdle.
+
+Deux autres règles sont également présentent :
+
+1. La première s'occupe de renvoyer tout ressource commençant par `/api` vers le backend laravel.
+2. La deuxième s'occupe de renvoyer toute les ressources commençant par `/docs` vers le backend laravel. ⚠️ Important pour la page de documentation Swagger.
+
+#### 4.2.1.4
+Pour éviter les problèmes de droit d'accès au différents fichiers de logs et autres, la commande suivante a été effectué :
+```bash
+sudo chmod -R 775 storage/
+```
+
+### 4.2.2 Contenu du fichier deploy.yml
+
+```yml
+name: Deploy to Container
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Deploy to Container
+      run: |
+        mkdir ~/.ssh
+        touch ~/.ssh/known_hosts
+        touch ~/.ssh/pkey
+        ssh-keyscan -p ${{ secrets.SECRET_PORT }} ${{ secrets.SECRET_HOST }} >> ~/.ssh/known_hosts
+        echo "${{ secrets.SECRET_PRIVATE_SSH }}" > ~/.ssh/pkey
+        chmod 600 ~/.ssh/pkey
+        eval "$(ssh-agent -s)"
+        ssh-add ~/.ssh/pkey
+        ssh ${{ secrets.SECRET_USER }}@${{ secrets.SECRET_HOST }} -p ${{ secrets.SECRET_PORT }} "cd ./project/Swissdle && git checkout . && git pull origin main && cd backend-laravel && php artisan db:wipe --force && php artisan migrate --force && php artisan db:seed --force && composer install && php artisan vendor:publish --provider "L5Swagger\L5SwaggerServiceProvider" && php artisan l5-swagger:generate && cd ../frontend-vue && npm install && npm run build && (crontab -l && crontab -r) || echo '*/5 * * * * cd /home/laravel/project/Swissdle/backend-laravel && /usr/local/bin/php artisan schedule:run >> /home/laravel/project/Swissdle/cron.log' | crontab"
+```
+
+### 4.2.3 Explications
+
+A chaque `push` sur la branche `main`, le job `deploy` va s'éxécuter.
+Son but est de se connecter au conteneur de production et de mettre en place l'application.
+
+#### 4.2.3.1 Connexion
+
+Préparation du dossier `~/.ssh` :
+
+```bash
+mkdir ~/.ssh
+touch ~/.ssh/known_hosts
+touch ~/.ssh/pkey
+```
+
+Mise en place de la clé publique et de la clé privé :
+
+```bash
+ssh-keyscan -p ${{ secrets.SECRET_PORT }} ${{ secrets.SECRET_HOST }} >> ~/.ssh/known_hosts
+echo "${{ secrets.SECRET_PRIVATE_SSH }}" > ~/.ssh/pkey
+chmod 600 ~/.ssh/pkey
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/pkey
+ssh ${{ secrets.SECRET_USER }}@${{ secrets.SECRET_HOST }} -p ${{ secrets.SECRET_PORT }} "longue liste de commmandes...."
+```
+
+>ℹ️ Des secrets ont été mis en place pour l'adresse et le port du conteneur de production ainsi que pour la clé privé pour s'y connecter.
+
+#### 4.2.3.2 Mise en place de l'application (détails de la longue list de commandes)
+
+Premièrement, se déplacer 
 
 # 5. Data
 
