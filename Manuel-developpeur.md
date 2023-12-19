@@ -214,7 +214,7 @@ Selon cette configuration, le serveur Nginx ira chercher les fichiers demandés 
 
 Deux autres règles sont également présentent :
 
-1. La première s'occupe de renvoyer tout ressource commençant par `/api` vers le backend laravel.
+1. La première s'occupe de renvoyer toute ressource commençant par `/api` vers le backend laravel.
 2. La deuxième s'occupe de renvoyer toute les ressources commençant par `/docs` vers le backend laravel. ⚠️ Important pour la page de documentation Swagger.
 
 #### 4.2.1.4 Droit sur le dossier `/storage`
@@ -285,7 +285,43 @@ ssh ${{ secrets.SECRET_USER }}@${{ secrets.SECRET_HOST }} -p ${{ secrets.SECRET_
 
 #### 4.2.3.2 Mise en place de l'application (détails de la longue list de commandes)
 
-Premièrement, se déplacer 
+
+
+Premièrement, se déplacer dans le repository et *reset* l'état des fichiers au derniers *commit* afin de pouvoir *pull* :
+```bash
+cd ./project/Swissdle
+git checkout .
+git pull origin main
+```
+
+Ensuite, recréer la base de données : 
+```bash
+php artisan db:wipe --force
+php artisan migrate --force
+php artisan db:seed --force
+```
+>💡 Comme aucune donnée utilisateur n'est stocké, il a été choisi de recréer complètement la base de données à chaque déploiement.
+
+Puis, composer et génération de la documentation Swagger :
+
+```bash
+composer install
+php artisan vendor:publish --provider "L5Swagger\L5SwaggerServiceProvider"
+php artisan l5-swagger:generate
+```
+
+Ensuite, le frontend : 
+```bash
+npm install
+npm run build
+```
+
+Et pour finir, le crontab qui va s'occuper de mettre en place une tâche qui va s'éxecuter toutes les 5 minutes (interval de 5 minutes choisis pour tester l'application).
+
+```bash
+(crontab -l && crontab -r) || echo '*/5 * * * * cd /home/laravel/project/Swissdle/backend-laravel
+/usr/local/bin/php artisan schedule:run >> /home/laravel/project/Swissdle/cron.log' | crontab"
+```
 
 # 5. Data
 
