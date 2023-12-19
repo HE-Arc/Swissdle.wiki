@@ -349,21 +349,160 @@ Après cela, il est nécessaire de lancer le script Python "transform_coordinate
 
 ## 6.1 Routes
 
-## 6.2 Contrôleur des villes
+Routes définis dans `routes/api.php` :
 
-## 6.3 Comparateur de ville
+```php
+Route::get('/ville/today', [VilleController::class, 'today']);
+Route::get('/villes', [VilleController::class, 'all']);
+Route::get('/ville/guess/{id}', [VilleController::class, 'guess']);
+```
 
-### 6.3.1 Classe Math custom
+1. **GET `/ville/today`** : Cette route appelle la méthode `today` du `VilleController` pour obtenir les informations de la ville du jour.
 
-## 6.4 Job 
+2. **GET `/villes`** : En utilisant la méthode `all` du `VilleController`, cette route fournit la liste complète de toutes les villes enregistrées dans la base de données.
 
-## 6.5 Commande
+3. **GET `/ville/guess/{id}`** : Cette route appelle la méthode `guess` du `VilleController` et va permettre de comparer une ville identifié par son Id à la ville du jour pour ensuite retourner des informations de comparaison.
 
-## 6.6 Schedule
+## 6.2 Comparateur de ville
+
+La classe `CityComparator` qui se trouve dans `app/Utility/` permet de comparer une ville (donnée par son Id) à la ville du jour.
+
+```php
+public function compareToToday($guessedId)
+{
+   $current = Cycle::getCurrentVille();
+   $guessedCity = Ville::with('canton')->
+        where('id', $guessedId)->firstOrFail();
+
+   return [
+        'city' => $guessedCity,
+        'canton_diff' =>  $current->canton_id == $guessedCity->canton_id ,
+        'pop_diff' => $current->population <=> $guessedCity->population,
+        'lang_diff' => self::compareLang($guessedCity, $current),
+        'position_diff' => self::comparePosition($guessedCity, $current)
+     ];
+}
+```
+
+- Pour comparer les cantons, on check simplement si les ids du canton de la ville du jour et la ville deviné sont les mêmes.
+- Pour comparer la population, on retourne -1, 0 ou 1 si la population de la ville du jour est plus petite, égal, ou plus grande à la ville deviné.
+- Pour comparer les langes, on apelle la méthode `compareLang` qui va retourner le nombre de langues qui diffère entre la ville du jour et la ville deviné.
+- Pour comparer la position, on utilsie la méthode `comparePosition` qui fait appelle à une classe de Math qui contient des méthodes pour obtenir la distance et la direction entre 2 coordonnées géographiques.
+
+
+### 6.2.1 Classe Math custom
+
+Classe utilitaire réalisée dans le but de comparer 2 coordonnées géographique afin d'obtenir la distance les séparant (en km) et la direction (en degré) de l'une vers l'autre.
+Cette classe se trouve dans le dossier `app/Utility` :
+
+```php
+<?php
+
+namespace App\Utility;
+
+class Math 
+{
+    public static $earthRadius = 6371;
+
+    public static function distance($lat1, $lon1, $lat2, $lon2)
+    {
+        $lat1 = deg2rad($lat1);
+        $lon1 = deg2rad($lon1);
+        $lat2 = deg2rad($lat2);
+        $lon2 = deg2rad($lon2);
+
+        $latDiff = $lat2 - $lat1;
+        $lonDiff = $lon2 - $lon1;
+
+        $a = sin($latDiff / 2) ** 2 + cos($lat1) * cos($lat2) * sin($lonDiff / 2) ** 2;
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        $distance = self::$earthRadius * $c;
+
+        return $distance;
+    }
+
+    public static function direction($lat1, $lon1, $lat2, $lon2)
+    {
+        $lat1 = deg2rad($lat1);
+        $lon1 = deg2rad($lon1);
+        $lat2 = deg2rad($lat2);
+        $lon2 = deg2rad($lon2); 
+        
+        $lonDiff = $lon2 - $lon1;
+        
+        $y = sin($lonDiff) * cos($lat2);
+        $x = cos($lat1) * sin($lat2) - sin($lat1) * cos($lat2) * cos($lonDiff);
+
+        $bearing = atan2($y, $x);
+        $bearing = rad2deg($bearing);
+
+        $bearing = ($bearing + 360) % 360;
+    
+        return $bearing;
+    }
+}
+```
+
+## 6.3 Création du cycle
+
+![273969223-fce5fb66-e7b3-4225-affc-b78602beefdd](https://github.com/HE-Arc/Swissdle/assets/31961104/50cb7724-7040-4de2-81dd-087439482fff)
+
+```php
+public static function generateCycle()
+{
+    $villes_ids = Ville::get()->pluck('id')->toArray();
+
+    shuffle($villes_ids);
+
+    $formatted_ids = implode(self::$delimiter, $villes_ids);
+
+    $count = count($villes_ids);
+    $index = 0;
+
+    return Cycle::create(array(
+        'shuffledList' => $formatted_ids,
+        'index' => $index,
+        'count' => $count
+    ));
+}
+```
+
+La méthode generateCycle est une fonction statique qui génère un nouveau cycle de villes. Elle commence par récupérer et mélanger les identifiants (id) de toutes les villes enregistrées, puis les transforme en une chaîne de caractères formatée. Enfin, elle crée et retourne un nouvel objet Cycle avec la liste mélangée des identifiants, un index initialisé à 0, et le nombre total de villes.
+
+Puis, périodiquement, un job s'occupe d'incrémenter l'index du cycle pour changer la ville du jour :
+
+```php
+public function handle(): void
+{
+    $cycles = Cycle::get();
+
+    if($cycles->isEmpty())
+    {
+        Cycle::generateCycle();
+        return;
+    }
+
+    $cycle = $cycles->first();
+
+    $cycle->index += 1;
+
+    if($cycle->index >= $cycle->count)
+    {
+        $cycle->delete();
+        Cycle::generateCycle();
+        return;
+    }
+
+    $cycle->save();
+}
+```
 
 # 7. Frontend
 
 Le Frontend de l'application est développé en utilisant Vue.js. Le code est organisé en composants pour une structure modulaire et facile à maintenir. Un service nommé "CityService" est également utilisé pour gérer les données liées aux villes.
+
+Lors
 
 ## 7.1 Structure du Frontend
 
