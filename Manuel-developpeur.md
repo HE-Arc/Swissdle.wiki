@@ -138,8 +138,19 @@ cd frontend-vue
 
 ### 3.6.2 Dépendances npm
 
+Installez les dépendances nécessaires :
+```bash
+npm install
+```
+
 ### 3.6.3 Lancer le frontend
 
+lancez le mode de développement avec la commande :
+```bash
+npm run serve
+```
+
+Assurez-vous d'avoir [Node.js](https://nodejs.org/) installé sur votre machine avant d'exécuter ces commandes. Le processus d'installation des dépendances peut prendre quelques instants. Une fois terminé, le Frontend sera accessible en mode développement.
 ## 3.7 Accès à l'application en local
 
 Dès maintenant il doit être possible de se rendre sur `localhost:8080` sans rencontrer d'erreurs.
@@ -302,5 +313,189 @@ Après cela, il est nécessaire de lancer le script Python "transform_coordinate
 # 6. Backend
 
 # 7. Frontend
+
+Le Frontend de l'application est développé en utilisant Vue.js. Le code est organisé en composants pour une structure modulaire et facile à maintenir. Un service nommé "CityService" est également utilisé pour gérer les données liées aux villes.
+
+## 7.1 Structure du Frontend
+
+Voici l'arborescence des fichiers et dossiers du Frontend Vue.js :
+
+- **node_modules/** : Contient les dépendances installées par npm.
+- **public/** : Contient les fichiers statiques qui seront servis directement (par exemple, favicon.ico).
+- **src/** : C'est le répertoire principal du code source de l'application.
+  - **assets/** : Contient des fichiers statiques tels que des images ou des icônes.
+  - **components/** : Contient les composants réutilisables de l'application.
+  - **fonts/** : Contient les polices de caractères utilisées dans l'application.
+  - **services/** : Contient les services qui gèrent la logique métier et la gestion des données.
+  - **styles/** : Contient les fichiers de styles CSS de l'application.
+  - **App.vue** : Le composant racine de l'application Vue.js.
+  - **main.js** : Le point d'entrée de l'application Vue.js.
+- **.env.development** : Fichier de configuration des variables d'environnement pour le mode développement.
+- **.env.production** : Fichier de configuration des variables d'environnement pour le mode production.
+- **jsconfig.json** : Configuration du projet pour les fichiers JavaScript.
+- **package-lock.json** : Fichier généré par npm pour verrouiller les versions des dépendances.
+- **package.json** : Fichier de configuration npm contenant les dépendances et les scripts.
+- **vue.config.js** : Configuration de Vue.js pour le build et le déploiement de l'application.
+
+## 7.2 Composants
+
+Les composants Vue.js sont des éléments fondamentaux dans le développement d'applications Vue. Ils permettent de diviser l'interface utilisateur en parties réutilisables, facilitant ainsi la gestion et la maintenance du code.
+
+### 7.2.1 Structure d'un composant
+
+Un composant Vue.js est généralement composé de trois sections principales : `template`, `script`, et `style`.
+
+Exemple de component : 
+
+```html
+<template>
+  <!-- La section "template" contient le HTML du composant -->
+  <div>
+    <!-- Contenu HTML du composant -->
+  </div>
+</template>
+
+<script>
+  // La section "script" contient la logique JavaScript du composant
+  export default {
+    name: "NomDuComposant",
+    data() {
+      return {
+        // Données du composant
+      };
+    },
+    methods: {
+      // Méthodes du composant
+    },
+    // Autres options du composant (mounted, computed, etc.)
+  };
+</script>
+
+<style scoped>
+  /* La section "style" contient le CSS du composant (avec "scoped" pour limiter la portée aux éléments du composant) */
+  /* Styles CSS spécifiques au composant */
+</style>
+
+```
+
+### 7.2.2 Importation de composant
+
+Pour importer un composant dans un autre composant, on peut utiliser l'instruction `import` dans la section `script` du composant qui souhaite utiliser le composant importé.
+
+```javascript
+<script>
+  // Import du composant "AutreComposant" depuis le fichier "AutreComposant.vue"
+  import AutreComposant from "@/components/AutreComposant.vue";
+
+  export default {
+    components: {
+      // Enregistrement du composant importé pour l'utiliser dans le template
+      AutreComposant,
+    },
+    // ... autres options du composant
+  };
+</script>
+```
+
+On peut ensuite utiliser le composant importé dans la section template du composant actuel comme s'il s'agissait d'un élément HTML ordinaire.
+
+```html
+<template>
+  <div>
+    <AutreComposant />
+    <!-- Autres éléments du template -->
+  </div>
+</template>
+
+```
+
+Cela permet d'organiser le code en composants réutilisables et de les importer dans d'autres parties de l'application.
+
+## 7.3 CityService
+
+Le service "CityService" est responsable de la gestion des données liées aux villes. Il peut inclure des méthodes pour récupérer des informations sur les villes, effectuer des mises à jour, etc. Voici un exemple de son utilisation dans un composant Vue :
+
+```javascript
+// Dans un composant
+import CityService from '@/services/CityService';
+
+export default {
+    data() {
+        return {
+            cities: [],
+        };
+    },
+    mounted() {
+        // Exemple de récupération des villes
+        this.cities = CityService.getCities();
+    },
+};
+```
+
+## 7.4 Fichiers .env.xxx
+
+Pour gérer les configurations spécifiques au développement et à la production, le Frontend utilise des fichiers `.env.development` et `.env.production`. Ces fichiers contiennent des variables d'environnement pour l'url des appels sur le backend.
+
+.env.development
+
+```bash
+VUE_APP_API_ENDPOINT=http://localhost/api/
+```
+
+.env.production
+
+```bash
+VUE_APP_API_ENDPOINT=/api/
+```
+
+Dans le code Vue.js, ces variables peuvent être accédées via `process.env.VUE_APP_VARIABLE_NAME`, exemple :
+```javascript
+data() {
+    return {
+      apiBaseUrl: process.env.VUE_APP_API_ENDPOINT,
+      ...
+    };
+  },
+```
+
+On a du faire ces manipulations car si on prend l'url de production pour le developpement le port sera rajouté à l'url et l'appel sur l'api ne fonctionnera pas.
+
+## 7.5 Requêtes Axios
+
+Pour effectuer des requêtes HTTP depuis le frontend vers notre backend, on utilise la bibliothèque Axios. Voici un exemple de fonction qui utilise Axios pour récupérer des données depuis notre backend :
+
+```javascript
+// Importation de la bibliothèque Axios
+import axios from 'axios';
+import CityService from '@/services/CityService';
+
+// ...
+
+setCities() {
+  try {
+    // Utilisation de Axios pour effectuer une requête GET
+    axios.get(this.apiBaseUrl + this.apiGetCities).then((response) => {
+      // Traitement des données reçues, ici en utilisant CityService pour définir les villes
+      CityService.setCities(response.data);
+    });
+  } catch (err) {
+    // Gestion des erreurs
+    alert(err);
+    console.log(err);
+  }
+}
+```
+
+## 7.6 Scripts
+
+Les scripts définis dans le fichier `package.json` facilitent l'exécution de différentes tâches liées au développement, à la construction, et à la maintenance de l'application. Voici une explication des scripts spécifiés dans le fichier `package.json` de notre projet "frontend-vue" :
+
+- **serve** : Lance le serveur de développement à l'aide de `vue-cli-service serve`. Cela permet de développer et tester l'application localement. On peut accéder à l'application via le navigateur à l'adresse `http://localhost:8080` (par défaut).
+
+- **build** : Utilise `vue-cli-service build` pour créer une version optimisée et prête à être déployée de l'application. Les fichiers résultants sont généralement placés dans le répertoire `dist/`.
+
+- **lint** : Exécute `vue-cli-service lint` pour lancer le linter ESLint. Cette tâche permet de détecter et de corriger les erreurs de style dans le code, suivant les règles définies dans le fichier de configuration ESLint.
+
+Pour exécuter ces scripts, il faut utiliser la commande `npm run [nom du script]` dans le terminal. Par exemple, pour lancer le serveur de développement, il faut lancer `npm run serve`. De même, pour construire l'application, il faut lancer `npm run build`.
 
 # 8. Bugs connus / failles connues
