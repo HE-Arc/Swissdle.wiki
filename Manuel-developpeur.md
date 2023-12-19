@@ -40,11 +40,10 @@ git clone git@github.com:HE-Arc/Swissdle.git
 
 ## 3.2 Structure du projet
 
-Le projet contient les dossiers suivants :
-
-- backend-laravel -->
-- frontend-vue -->
-- data -->
+Le projet contient les dossiers suivants:
+- `backend-laravel` -> Contient le code source du backend de l'application, développé avec le framework Laravel, qui gère la logique métier, les bases de données, et les routes de l'API.
+- `frontend-vue` -> Comprend le code source du frontend de l'application, construit avec le framework Vue.js, responsable de l'interface utilisateur et des interactions avec l'utilisateur.
+- `data` -> contient des fichiers de données utilisés pour traiter et consolider des informations sur les villes Suisses et leurs caractéristiques.
 
 
 ## 3.3 Démarrer Docker
@@ -549,3 +548,20 @@ Les scripts définis dans le fichier `package.json` facilitent l'exécution de d
 Pour exécuter ces scripts, il faut utiliser la commande `npm run [nom du script]` dans le terminal. Par exemple, pour lancer le serveur de développement, il faut lancer `npm run serve`. De même, pour construire l'application, il faut lancer `npm run build`.
 
 # 8. Bugs connus / failles connues
+
+## 8.1 Triche possible
+
+Actuellement, les images des villes sont extraites de Wikipedia. Cependant, l'URL de la source n'est pas dissimulée, ce qui signifie qu'un joueur peut inspecter le site et découvrir le nom de la ville en examinant le lien.
+
+Exemple de balise `img` :
+
+```html
+<img 
+    data-v-669ed5bb="" src="https://upload.wikimedia.org/wikipedia/commons/5/5b/Schwyz.jpg" alt="Ville du jour">
+```
+
+Dans cet exemple, la ville du jour est clairement identifiée comme étant Schwyz.
+
+### 8.1.1 Solution
+
+Une solution envisageable serait de ne pas utiliser des images provenant de Wikipedia, mais plutôt de choisir des sources telles que Pinterest ou d'autres sites de photographie. De plus, stockez les images avec des noms génériques ne révélant aucune information sur la ville.
