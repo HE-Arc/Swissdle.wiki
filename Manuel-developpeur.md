@@ -319,7 +319,7 @@ npm run build
 Et pour finir, le crontab qui va s'occuper de mettre en place une tâche qui va s'éxecuter toutes les 5 minutes (interval de 5 minutes choisis pour tester l'application).
 
 ```bash
-(crontab -l && crontab -r) || echo '*/5 * * * * cd /home/laravel/project/Swissdle/backend-laravel
+(crontab -l && crontab -r) || echo '*/5 * * * * cd /home/laravel/project/Swissdle/backend-laravel 
 /usr/local/bin/php artisan schedule:run >> /home/laravel/project/Swissdle/cron.log' | crontab"
 ```
 
