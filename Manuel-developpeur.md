@@ -154,12 +154,31 @@ Quand il faut ajouter une nouvelle fonctionalité, il faut créer une nouvelle b
 
 ### 4.1.2.1 Stage build
 
-# 5. Datas
+# 5. Data
+
+Pour nos données, nous utilisons trois fichiers différents :
+
+1. **city_pics.xlsx**
+   - Contient la liste des villes que nous souhaitons inclure dans notre application ainsi qu'une URL vers une image de la ville.
+   - Créé par nous-mêmes.
+
+2. **data_population.xlsx**
+   - Contient la liste des villes de Suisse avec des informations sur leur population (nous nous intéressons seulement aux informations les plus récentes).
+   - Provenance : Confédération suisse ([lien source](https://www.bfs.admin.ch/bfs/fr/home/statistiques/catalogues-banques-donnees/publications/ouvrages-synthese/statistiques-villes-suisses/2021/tableaux-population.assetdetail.16504284.html)).
+   - Des modifications ont été apportées car certaines villes/villages n'apparaissaient pas ou n'avaient pas le même nom.
+
+3. **data_swiss_city**
+   - Contient des informations concernant différentes villes de Suisse (langue, canton, ...).
+   - Provenance : Confédération suisse ([lien source](https://www.swisstopo.admin.ch/en/geodata/official-geographic-directories/directory-towns-cities.html)).
+
+Ces fichiers sont bien remplis, mais présentent un problème majeur : certaines des villes ne sont pas écrites de la même manière dans tous les fichiers. Il est donc nécessaire de les renommer manuellement.
+
+Nous disposons d'un script Python qui se charge de parser les données et de générer un fichier Excel avec toutes les informations que nous souhaitons sur les villes. Une fois le fichier généré, il doit être converti en format JSON en utilisant [ce convertisseur](https://products.aspose.app/cells/conversion/xlsx-to-json). Ensuite, le fichier JSON obtenu doit être déplacé dans le dossier `backend-laravel\database\data` avec le nom "wrong_coord_format_swissdle_data.json".
+
+Après cela, il est nécessaire de lancer le script Python "transform_coordinates.py". Ce script va convertir les coordonnées des villes du format LV95 (système de coordonnées suisse) en format longitude-latitude (WGS84). Une fois cette opération réalisée, un nouveau fichier JSON sera généré. C'est à partir de ce fichier que nous alimentons la base de données.
 
 # 6. Backend
 
 # 7. Frontend
 
-# 8. Chronophage ou jsp quoi
-
-# 11. Bugs connus / failles connues
+# 8. Bugs connus / failles connues
