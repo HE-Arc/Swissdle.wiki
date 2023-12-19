@@ -498,6 +498,34 @@ public function handle(): void
 }
 ```
 
+Pour récupérer la ville d'un jour à partir d'un cycle :
+
+```php
+public static function getCurrentVille()
+{
+    // Get cycle
+    $cycles = self::get();
+
+    // If no cycle, generate one
+    $cycle = $cycles->isEmpty() ? self::generateCycle() : $cycles->first();
+
+    // Decode shuffledList
+    $villes_ids = explode(self::$delimiter, $cycle->shuffledList);
+
+    // Get the ville id according to the index of the cycle
+    $current_ville_id = $villes_ids[$cycle->index];
+
+    // Get the ville
+    $ville = Ville::where('id', $current_ville_id)->firstOrFail();
+
+    // Return it
+    return $ville;
+
+}
+```
+
+La méthode getCurrentVille récupère la ville actuelle dans un cycle. Si aucun cycle n'existe, elle en génère un nouveau; sinon, elle utilise le premier cycle disponible. Elle détermine la ville actuelle en utilisant l'index du cycle pour sélectionner un ID de ville dans la liste mélangée, puis retourne les détails de cette ville.
+
 # 7. Frontend
 
 Le Frontend de l'application est développé en utilisant Vue.js. Le code est organisé en composants pour une structure modulaire et facile à maintenir. Un service nommé "CityService" est également utilisé pour gérer les données liées aux villes.
