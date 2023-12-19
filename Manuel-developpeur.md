@@ -1,6 +1,3 @@
-## Sommaire
-<!-- TOC -->
-
 # 1. Introduction
 
 Cette section est dédiée aux détails techniques du projet Swissdle. Vous trouverez ici les détails nécessaires pour reprendre le projet.
