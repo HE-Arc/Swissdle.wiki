@@ -35,7 +35,15 @@ ou par ssh :
 git clone git@github.com:HE-Arc/Swissdle.git
 ```
 
-## 3.2 Structure du projet
+## 3.2 Architecture et structure du projet
+
+### 3.2.1 Architecture du projet
+
+L'architecture de notre projet ressemble à ceci :
+
+![Swissdle architecture](https://github.com/HE-Arc/Swissdle/assets/82332623/3d3467cd-d6e3-437e-920d-6b14493d16e5)
+
+### 3.2.2 Structure du projet
 
 Le projet contient les dossiers suivants:
 - `backend-laravel` -> Contient le code source du backend de l'application, développé avec le framework Laravel, qui gère la logique métier, les bases de données, et les routes de l'API.
