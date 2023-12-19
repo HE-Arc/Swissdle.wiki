@@ -206,7 +206,7 @@ Deux autres règles sont également présentent :
 1. La première s'occupe de renvoyer tout ressource commençant par `/api` vers le backend laravel.
 2. La deuxième s'occupe de renvoyer toute les ressources commençant par `/docs` vers le backend laravel. ⚠️ Important pour la page de documentation Swagger.
 
-#### 4.2.1.4
+#### 4.2.1.4 Droit sur le dossier `/storage`
 Pour éviter les problèmes de droit d'accès au différents fichiers de logs et autres, la commande suivante a été effectué :
 ```bash
 sudo chmod -R 775 storage/
