@@ -15,33 +15,134 @@ Tous les jours, l'utilisateur devra deviner une nouvelle ville.
 
 # 2. Prérequis
 
-Afin de pouvoir travailler sur l'application ou de faire des tests, il vous faut télécharger ces logiciels :
-- git bash
-- wsl
+Pour réaliser les étapes de mise en place de ce projet, il est nécéssaire d'avoir les soft suivants :
+
 - Docker Desktop
-- ...
+- WSL
+- Ubuntu pour Windows
 
 # 3. Mise en place
 
 ## 3.1 Clone
 
-Cloner le repo 
+Premièrement, cloner le repository.
+
+En http :
 
 ```bash
 git clone https://github.com/HE-Arc/Swissdle.git
 ```
-ou bien 
+ou par ssh :
+
 ```bash
 git clone git@github.com:HE-Arc/Swissdle.git
 ```
 
-## 3.2 Démarer le backend
+## 3.2 Structure du projet
 
-## 3.3 Démarer le frontend
+Le projet contient les dossiers suivants :
 
-# 4. Structure du projet
+- backend-laravel -->
+- frontend-vue -->
+- data -->
 
-_Insérer une image de la structure du projet_
+
+## 3.3 Démarrer Docker
+
+Si ce n'est pas déjà fait, démarrer Docker.
+
+Lorsque celui-ci à démarrer, vérifier qu'il est bien en mode "Linux Containers".
+
+## 3.4 Ubuntu pour Windows
+
+Ouvrir Ubuntu et se déplacer à l'endroit où le projet a été cloné.
+
+> ℹ️ Pour accéder au disque de la machine "hôte" depuis Ubuntu, se rendre dans le dossier `/mnt` :
+>
+>```bash
+>cd /mnt
+>```
+> Si l'on liste les sous dossier de ce répertoire, on retrouve nos disques :
+>```bash
+>ls -la # ou ll
+>```
+> Sortie :
+>```bash
+>total 12
+>drwxr-xr-x  8 root    root    4096 Dec 10 13:12 .
+>drwxr-xr-x 24 root    root    4096 Dec 18 21:18 ..
+>drwxrwxrwx  1 thombre thombre  512 Dec 17 20:09 c
+>drwxrwxrwx  1 thombre thombre 4096 Dec 13 22:45 d
+>drwxrwxrwx  1 thombre thombre 4096 Dec 15 00:10 e
+>drwxrwxrwx  2 root    root    4096 Dec 10 13:12 f
+>drwxrwxrwt  5 root    root     120 Dec 18 21:18 wsl
+>drwxrwxrwt  8 root    root     320 Dec 18 21:18 wslg
+>```
+
+## 3.5 Setup du backend laravel
+
+Une fois dans le dossier où le repository a été cloné, se déplacer dans `backend-laravel` :
+
+```bash
+cd backend-laravel
+```
+
+### 3.5.1 Composer
+
+Obtenir les dépendances du backend laravel avec la commande suivante :
+```bash
+composer install
+```
+
+### 3.5.2 Mise en place du `.env`
+
+Executer la commande suivante :
+```bash
+cp .env.example .env
+```
+
+### 3.5.3 Lancement des conteneurs
+
+>💡 
+>Pour pouvoir utiliser sail plus simplement, rajouter un alias dans le `~/.bashrc` :
+>```bash
+>nano ~/.bashrc
+>```
+>Ajouter la ligne :
+>`alias sail='[ -f sail ] && sh sail || sh vendor/bin/sail'`
+>à la fin du `~/.bashrc`.\
+>Sauvegarder puis quitter l'édition.
+
+Lancer la commande :
+```bash
+sail up -d
+```
+### 3.5.4 Création et peuplement de la base de données
+
+Lancer les migrations :
+```bash
+sail artisan migrate
+```
+
+Peupler la base de données :
+```bash
+sail artisan db:seed
+```
+
+## 3.6 Setup du front-end
+
+Revenir à la racine du projet et se déplacer dans le dossier `frontend-vue` :
+```bash
+cd frontend-vue
+```
+
+### 3.6.2 Dépendances npm
+
+### 3.6.3 Lancer le frontend
+
+## 3.7 Accès à l'application en local
+
+Dès maintenant il doit être possible de se rendre sur `localhost:8080` sans rencontrer d'erreurs.
 
 # 4.1 Git
 
@@ -49,15 +150,9 @@ _Insérer une image de la structure du projet_
 
 Quand il faut ajouter une nouvelle fonctionalité, il faut créer une nouvelle branche sur laquelle travailler. La convention de nommage pour les branches est de mettre le numéro de l'issue à laquelle elle fait référence suivit du nom (ou une abréviation) de l'issue en snake_case.
 
-Une fois que la fonctionnalité a été implémentée et que les modifications ont été pushé, il faut retourner sur la branche "dev" puis de faire un git pull --rebase. 
-```bash
-git pull --rebase origin XX_branch_to_pull_from
-``` 
 ## 4.1.2 CI/CD
 
 ### 4.1.2.1 Stage build
-
-### 4.2.2 Mise en place d'un runner Windows
 
 # 5. Datas
 
@@ -66,9 +161,5 @@ git pull --rebase origin XX_branch_to_pull_from
 # 7. Frontend
 
 # 8. Chronophage ou jsp quoi
-
-# 9. Tests
-
-# 10. Améliorations possible
 
 # 11. Bugs connus / failles connues
