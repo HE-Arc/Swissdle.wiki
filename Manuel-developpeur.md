@@ -348,6 +348,20 @@ Après cela, il est nécessaire de lancer le script Python "transform_coordinate
 
 # 6. Backend
 
+## 6.1 Routes
+
+## 6.2 Contrôleur des villes
+
+## 6.3 Comparateur de ville
+
+### 6.3.1 Classe Math custom
+
+## 6.4 Job 
+
+## 6.5 Commande
+
+## 6.6 Schedule
+
 # 7. Frontend
 
 Le Frontend de l'application est développé en utilisant Vue.js. Le code est organisé en composants pour une structure modulaire et facile à maintenir. Un service nommé "CityService" est également utilisé pour gérer les données liées aux villes.
